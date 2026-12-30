@@ -1039,8 +1039,8 @@ struct folio *alloc_migrate_folio(struct folio *src, unsigned long private)
  * Take folios on @demote_folios and attempt to demote them to another node.
  * Folios which are not demoted are left on @demote_folios.
  */
-static unsigned int demote_folio_list(struct list_head *demote_folios,
-				     struct pglist_data *pgdat)
+unsigned int demote_folio_list(struct list_head *demote_folios,
+			       struct pglist_data *pgdat)
 {
 	int target_nid = next_demotion_node(pgdat->node_id);
 	unsigned int nr_succeeded;

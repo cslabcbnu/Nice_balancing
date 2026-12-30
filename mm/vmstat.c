@@ -1347,6 +1347,11 @@ const char * const vmstat_text[] = {
 	"numa_hint_faults",
 	"numa_hint_faults_local",
 	"numa_pages_migrated",
+	"nicebal_demand",
+	"nicebal_demote",
+	"nicebal_promote_deny",
+	"nicebal_alloc_slow",
+	"nicebal_alloc_wait",
 #endif
 #ifdef CONFIG_MIGRATION
 	"pgmigrate_success",
