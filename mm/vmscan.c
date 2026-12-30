@@ -1038,6 +1038,8 @@ struct folio *alloc_migrate_folio(struct folio *src, unsigned long private)
 /*
  * Take folios on @demote_folios and attempt to demote them to another node.
  * Folios which are not demoted are left on @demote_folios.
+ *
+ * nicebal: no longer static, also called from mm/nicebal.c.
  */
 unsigned int demote_folio_list(struct list_head *demote_folios,
 			       struct pglist_data *pgdat)

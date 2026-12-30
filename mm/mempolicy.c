@@ -78,7 +78,7 @@
 #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
 
 #include <linux/mempolicy.h>
-#include <linux/nicebal.h>
+#include <linux/nicebal.h>	/* nicebal */
 #include <linux/pagewalk.h>
 #include <linux/highmem.h>
 #include <linux/hugetlb.h>
@@ -2353,6 +2353,7 @@ struct folio *vma_alloc_folio_noprof(gfp_t gfp, int order, struct vm_area_struct
 		gfp |= __GFP_NOWARN;
 
 	pol = get_vma_policy(vma, addr, order, &ilx);
+	/* nicebal: was numa_node_id(); may make room first or prefer the slow tier */
 	folio = folio_alloc_mpol_noprof(gfp, order, pol, ilx,
 					nicebal_alloc_node(numa_node_id(), gfp));
 	mpol_cond_put(pol);

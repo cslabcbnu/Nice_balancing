@@ -1224,6 +1224,7 @@ extern unsigned long  __must_check vm_mmap_pgoff(struct file *, unsigned long,
 extern void set_pageblock_order(void);
 struct folio *alloc_migrate_folio(struct folio *src, unsigned long private);
 unsigned long reclaim_pages(struct list_head *folio_list);
+/* nicebal: exported from mm/vmscan.c for mm/nicebal.c */
 unsigned int demote_folio_list(struct list_head *demote_folios,
 			       struct pglist_data *pgdat);
 unsigned int reclaim_clean_pages_from_list(struct zone *zone,

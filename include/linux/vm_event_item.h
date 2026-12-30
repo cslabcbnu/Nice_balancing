@@ -66,6 +66,7 @@ enum vm_event_item { PGPGIN, PGPGOUT, PSWPIN, PSWPOUT,
 		NUMA_HINT_FAULTS,
 		NUMA_HINT_FAULTS_LOCAL,
 		NUMA_PAGE_MIGRATE,
+		/* nicebal: counters, shown as nicebal_* in /proc/vmstat */
 		NICEBAL_DEMAND,
 		NICEBAL_DEMOTE,
 		NICEBAL_PROMOTE_DENY,

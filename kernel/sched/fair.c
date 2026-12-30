@@ -44,7 +44,7 @@
 #include <linux/memory-tiers.h>
 #include <linux/mempolicy.h>
 #include <linux/mutex_api.h>
-#include <linux/nicebal.h>
+#include <linux/nicebal.h>	/* nicebal */
 #include <linux/profile.h>
 #include <linux/psi.h>
 #include <linux/ratelimit.h>
@@ -154,7 +154,7 @@ static const struct ctl_table sched_fair_sysctls[] = {
 		.proc_handler	= proc_dointvec_minmax,
 		.extra1		= SYSCTL_ZERO,
 	},
-	{
+	{	/* nicebal: on/off switch */
 		.procname	= "numa_balancing_nice",
 		.data		= &sysctl_numa_balancing_nice,
 		.maxlen		= sizeof(unsigned int),
@@ -1951,7 +1951,7 @@ bool should_numa_migrate_memory(struct task_struct *p, struct folio *folio,
 		unsigned long rate_limit;
 		unsigned int latency, th, def_th;
 
-		/* Room in the fast tier is being made for a more important task. */
+		/* nicebal: room in the fast tier is being made for a more important task */
 		if (nicebal_promote_denied(p, dst_nid))
 			return false;
 

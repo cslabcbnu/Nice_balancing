@@ -43,7 +43,7 @@
 #include <linux/memory.h>
 #include <linux/sched/sysctl.h>
 #include <linux/memory-tiers.h>
-#include <linux/nicebal.h>
+#include <linux/nicebal.h>	/* nicebal */
 #include <linux/pagewalk.h>
 
 #include <asm/tlbflush.h>
@@ -2675,7 +2675,7 @@ int migrate_misplaced_folio_prepare(struct folio *folio,
 
 		if (!(sysctl_numa_balancing_mode & NUMA_BALANCING_MEMORY_TIERING))
 			return -EAGAIN;
-		/* Let a more important task claim room from less important ones. */
+		/* nicebal: let a more important task claim room from less important ones */
 		nicebal_promote_failed(node, nr_pages);
 		for (z = pgdat->nr_zones - 1; z >= 0; z--) {
 			if (managed_zone(pgdat->node_zones + z))

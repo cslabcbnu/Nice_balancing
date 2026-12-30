@@ -1347,6 +1347,7 @@ const char * const vmstat_text[] = {
 	"numa_hint_faults",
 	"numa_hint_faults_local",
 	"numa_pages_migrated",
+	/* nicebal */
 	"nicebal_demand",
 	"nicebal_demote",
 	"nicebal_promote_deny",
