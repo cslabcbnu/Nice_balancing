@@ -16,8 +16,9 @@
  *    pages first (oldest LRU generation) and reaches for hotter ones only
  *    when that is not enough.
  *  - When a task allocates and the fast node is nearly full, room is made
- *    ahead of it the same way, and the task waits a moment for it, so its
- *    new pages need not start in the slow tier and be promoted later.
+ *    ahead of it the same way, and the allocation is held back until the
+ *    room is there, so its new pages start in the fast tier as long as
+ *    anyone less important still has pages to give.
  *  - While that demand is active, tasks less important than the demander
  *    may not promote into the node, so the demoted pages do not bounce
  *    straight back.
@@ -60,8 +61,9 @@ unsigned int sysctl_numa_balancing_nice __read_mostly;
 #define NB_HEADROOM		((unsigned long)SZ_256M >> PAGE_SHIFT)
 /* Below this much above the low watermark an allocation may spill over. */
 #define NB_TIGHT		((unsigned long)SZ_16M >> PAGE_SHIFT)
-/* Longest an allocation waits for room to be made. */
+/* An allocation waiting for room rechecks this often, for at most this long. */
 #define NB_ALLOC_WAIT		(HZ / 20)
+#define NB_ALLOC_WAIT_MAX	(10 * HZ)
 /* Coldness levels of a page: 0 is in use right now, NB_LEVELS - 1 coldest. */
 #define NB_LEVELS		4
 /* Give a dormant kswapd another chance this often. */
@@ -205,16 +207,30 @@ int nicebal_alloc_node(int nid, gfp_t gfp)
 	}
 
 	/*
-	 * The node is about to overflow and room is being made for us: wait
-	 * for it rather than start in the slow tier.  Not if the last pass
-	 * found nobody to take pages from.
+	 * The node is about to overflow.  Hold the allocation back until room
+	 * has been made, so the page starts in the fast tier.  Give up only
+	 * when nobody less important has pages left to take, when outranked,
+	 * or after NB_ALLOC_WAIT_MAX as a safety net.
 	 */
-	if (gfpflags_allow_blocking(gfp) && nb_tight(nid) &&
-	    time_before(now, READ_ONCE(nb->alloc_stamp) + NB_DEMAND_TTL) &&
-	    task_nice(current) <= READ_ONCE(nb->prio) && !nb_no_victim(nb)) {
-		count_vm_event(NICEBAL_ALLOC_WAIT);
-		wait_event_timeout(nb->wq, !nb_tight(nid) || nb_no_victim(nb),
-				   NB_ALLOC_WAIT);
+	if (gfpflags_allow_blocking(gfp) &&
+	    next_demotion_node(nid) != NUMA_NO_NODE) {
+		unsigned long timeout = jiffies + NB_ALLOC_WAIT_MAX;
+		bool waited = false;
+
+		while (nb_tight(nid) && !nb_no_victim(nb) &&
+		       time_before(jiffies, timeout) &&
+		       !fatal_signal_pending(current)) {
+			/* Keep the demand alive while we wait. */
+			if (!nb_add_demand(nb, 0))
+				break;
+			WRITE_ONCE(nb->alloc_stamp, jiffies);
+			waited = true;
+			wait_event_timeout(nb->wq,
+					   !nb_tight(nid) || nb_no_victim(nb),
+					   NB_ALLOC_WAIT);
+		}
+		if (waited)
+			count_vm_event(NICEBAL_ALLOC_WAIT);
 	}
 
 	return nid;
